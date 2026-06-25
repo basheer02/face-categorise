@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventFace - Find Your Photos</title>
+    <meta name="description" content="Local event face recognition — find all photos you appear in.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z">
+                    </path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+                <span>EventFace</span>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-target="attendee-view">Find Photos</button>
+                <button class="nav-btn" data-target="photographer-view">Upload Event</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- ── Attendee View ── -->
+            <section id="attendee-view" class="view active">
+                <div class="hero">
+                    <h1>Find yourself in the crowd.</h1>
+                    <p>Upload a quick selfie and we'll find all event photos you appear in.</p>
+                </div>
+                <div class="upload-area" id="selfie-dropzone">
+                    <div class="upload-content">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <h3>Drop your selfie here</h3>
+                        <p>or click to browse</p>
+                    </div>
+                    <input type="file" id="selfie-input" accept="image/jpeg,image/png,image/webp" hidden>
+                </div>
+                <div class="loader-container hidden" id="selfie-loader">
+                    <div class="spinner"></div>
+                    <p>Scanning the event gallery...</p>
+                </div>
+                <div class="results hidden" id="results-area">
+                    <h2>Found <span id="match-count">0</span> Photos</h2>
+                    <div class="gallery" id="matches-gallery"></div>
+                </div>
+            </section>
+
+            <!-- ── Photographer View ── -->
+            <section id="photographer-view" class="view">
+                <div class="hero">
+                    <h1>Powering event memories.</h1>
+                    <p>Upload photos — faces are grouped automatically.</p>
+                </div>
+
+                <!-- Sub-tabs -->
+                <div class="sub-tab-bar">
+                    <button class="sub-tab-btn active" data-subtab="photos-tab">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                        Photos
+                    </button>
+                    <button class="sub-tab-btn" data-subtab="organised-tab">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
+                        </svg>
+                        Organised
+                    </button>
+                </div>
+
+                <!-- Photos Tab -->
+                <div class="sub-tab-content active" id="photos-tab">
+                    <div class="upload-area" id="event-dropzone">
+                        <div class="upload-content">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <h3>Drop event photos here</h3>
+                            <p>Upload multiple images at once</p>
+                        </div>
+                        <input type="file" id="event-input" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                    </div>
+                    <div class="upload-status hidden" id="event-status">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="event-progress-fill"></div>
+                        </div>
+                        <p id="event-status-text">Uploading photos...</p>
+                    </div>
+                    <div class="results hidden" id="event-photos-area">
+                        <h2><span id="event-photo-count">0</span> Uploaded Photos</h2>
+                        <div class="gallery" id="event-photos-gallery"></div>
+                    </div>
+                </div>
+
+                <!-- Organised Tab -->
+                <div class="sub-tab-content hidden" id="organised-tab">
+                    <!-- Shows while clustering is running -->
+                    <div class="loader-container" id="cluster-loader">
+                        <div class="spinner"></div>
+                        <p id="cluster-status-text">Grouping faces — please wait...</p>
+                    </div>
+                    <!-- Shows when done -->
+                    <div class="results hidden" id="people-area">
+                        <h2><span id="people-count">0</span> People Found</h2>
+                        <div class="people-grid" id="people-grid"></div>
+                    </div>
+                    <!-- Person drill-down -->
+                    <div class="person-detail hidden" id="person-detail">
+                        <button class="back-btn" id="person-back-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                            All People
+                        </button>
+                        <h2 id="person-detail-title">Person's Photos</h2>
+                        <div class="gallery" id="person-photos-gallery"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox hidden" id="lightbox">
+        <button class="lightbox-close" id="lightbox-close">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <img class="lightbox-img" id="lightbox-img" src="" alt="Full screen photo">
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
